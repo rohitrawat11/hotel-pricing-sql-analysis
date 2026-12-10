@@ -1,0 +1,19 @@
+// Paste into DAX query view, run, then click "Update model with changes" for each measure.
+// First create the what-if table (Modeling > New table):
+//   Cancel Reduction = GENERATESERIES(0, 0.5, 0.05)
+DEFINE
+    MEASURE hotels[Bookings] = COUNTROWS(hotels)
+    MEASURE hotels[Cancel Rate %] = DIVIDE(CALCULATE([Bookings], hotels[is_canceled] = 1), [Bookings])
+    MEASURE hotels[Avg Daily Rate] = CALCULATE(AVERAGE(hotels[adr]), hotels[is_canceled] = 0)
+    MEASURE hotels[Realized Revenue] = SUMX(FILTER(hotels, hotels[is_canceled] = 0), hotels[adr] * hotels[Total Nights])
+    MEASURE hotels[Lost Revenue] = SUMX(FILTER(hotels, hotels[is_canceled] = 1), hotels[adr] * hotels[Total Nights])
+    MEASURE hotels[Early No-Deposit Lost] =
+        CALCULATE([Lost Revenue], hotels[deposit_type] = "No Deposit", hotels[lead_time] > 90)
+    MEASURE hotels[Early First Night On Cancelled] =
+        CALCULATE(SUM(hotels[adr]), hotels[is_canceled] = 1, hotels[deposit_type] = "No Deposit", hotels[lead_time] > 90)
+    MEASURE hotels[Revenue Protected] =
+        VAR r = SELECTEDVALUE('Cancel Reduction'[Value], 0)
+        RETURN (1 - r) * [Early First Night On Cancelled] + r * [Early No-Deposit Lost]
+EVALUATE
+    ROW("Bookings", [Bookings], "Lost", [Lost Revenue], "Early lost", [Early No-Deposit Lost], "Protected", [Revenue Protected])
+// Check: Bookings 117,398 · Lost 16,721,837 · Early lost 7,030,422 · Protected (slider 0) 1,577,820

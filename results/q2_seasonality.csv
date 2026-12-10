@@ -1,0 +1,25 @@
+hotel,arr_month_num,arr_month,stays,avg_adr
+City Hotel,1,January,2194,84.39
+City Hotel,2,February,2987,88.37
+City Hotel,3,March,3985,92.11
+City Hotel,4,April,3955,113.52
+City Hotel,5,May,4475,123.18
+City Hotel,6,June,4293,119.66
+City Hotel,7,July,4683,117.97
+City Hotel,8,August,5266,120.95
+City Hotel,9,September,4180,115.56
+City Hotel,10,October,4218,104.62
+City Hotel,11,November,2607,89.25
+City Hotel,12,December,2276,92.32
+Resort Hotel,1,January,1811,50.24
+Resort Hotel,2,February,2256,55.4
+Resort Hotel,3,March,2515,58.33
+Resort Hotel,4,April,2493,77.6
+Resort Hotel,5,May,2474,78.55
+Resort Hotel,6,June,2001,109.92
+Resort Hotel,7,July,3082,152.8
+Resort Hotel,8,August,3213,183.69
+Resort Hotel,9,September,2077,97.58
+Resort Hotel,10,October,2502,63.58
+Resort Hotel,11,November,1918,50.15
+Resort Hotel,12,December,1927,71.5

@@ -1,0 +1,4 @@
+deposit_type,bookings,cancel_rate_pct,avg_lead_time_days
+No Deposit,102650,28.7,90.0
+Non Refund,14586,99.4,213.0
+Refundable,162,22.2,152.0
