@@ -1,0 +1,26 @@
+table Scenario
+	lineageTag: d7a27cca-f6b9-4b1e-8e6e-1faa16c1d581
+
+	column Scenario
+		lineageTag: 826fb194-cf29-47e8-8cb0-2b64b5a9b8f4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Scenario]
+		sortByColumn: Order
+
+	column Reduction
+		lineageTag: fce139dc-09bf-41ba-903f-40461f9b76fe
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Reduction]
+
+	column Order
+		lineageTag: bf4b9218-d1b7-41fa-a875-e08f42f002d2
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Order]
+
+	partition Scenario = calculated
+		mode: import
+		source = DATATABLE("Scenario", STRING, "Reduction", DOUBLE, "Order", INTEGER, {{"Same cancellations", 0.0, 1}, {"10% fewer cancel", 0.10, 2}, {"25% fewer cancel", 0.25, 3}})
+

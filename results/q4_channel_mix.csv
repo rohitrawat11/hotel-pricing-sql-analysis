@@ -1,9 +1,9 @@
-market_segment,bookings,share_pct,cancel_rate_pct,avg_adr,realized_revenue
-Online TA,56089,47.8,36.9,115.01,13707139.0
-Offline TA/TO,23884,20.3,34.6,84.98,5659292.0
-Direct,12361,10.5,15.4,116.17,4097842.0
-Groups,19557,16.7,61.7,79.5,1869130.0
-Corporate,5211,4.4,18.9,68.36,577892.0
-Aviation,231,0.2,22.1,102.25,70868.0
-Complementary,63,0.1,7.9,34.29,4813.0
-Undefined,2,0.0,100.0,,0.0
+market_segment,bookings,share_pct,cancel_rate_pct,avg_adr,realized_revenue,revenue_per_room_night
+Online TA,56089,47.8,36.9,115.01,13707139.0,115.67
+Offline TA/TO,23884,20.3,34.6,84.98,5659292.0,83.94
+Direct,12361,10.5,15.4,116.17,4097842.0,125.88
+Groups,19557,16.7,61.7,79.5,1869130.0,77.08
+Corporate,5211,4.4,18.9,68.36,577892.0,68.36
+Aviation,231,0.2,22.1,102.25,70868.0,102.41
+Complementary,63,0.1,7.9,34.29,4813.0,33.19
+Undefined,2,0.0,100.0,,0.0,

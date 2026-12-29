@@ -1,4 +1,4 @@
-// Power Query (M): Home > Get data > Blank query > Advanced Editor, paste, name the query "hotels".
+// Power Query (M) that loads and cleans the data
 let
     Source = Csv.Document(
         Web.Contents("https://raw.githubusercontent.com/rohitrawat11/hotel-pricing-sql-analysis/main/data/hotels.csv"),

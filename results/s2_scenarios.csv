@@ -1,4 +1,4 @@
-case_name,cancel_reduction,revenue_protected,revenue_lost_today
-Deposit kept only,0.0,1577820.0,7030422.0
-+10% fewer cancellations,0.1,2123080.0,7030422.0
-+25% fewer cancellations,0.25,2940971.0,7030422.0
+case_name,cancel_reduction,revenue_protected,revenue_lost_today,break_even_booking_loss_pct
+Same cancellations,0.0,1577820.0,7030422.0,12.2
+10% fewer cancellations,0.1,2123080.0,7030422.0,15.8
+25% fewer cancellations,0.25,2940971.0,7030422.0,20.6

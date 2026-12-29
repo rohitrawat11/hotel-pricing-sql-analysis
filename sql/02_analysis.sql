@@ -51,7 +51,9 @@ SELECT
     ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM bookings), 1) AS share_pct,
     ROUND(100.0 * AVG(is_canceled), 1)                  AS cancel_rate_pct,
     ROUND(AVG(CASE WHEN is_canceled = 0 THEN adr END), 2) AS avg_adr,
-    ROUND(SUM(realized_revenue), 0)                     AS realized_revenue
+    ROUND(SUM(realized_revenue), 0)                     AS realized_revenue,
+    ROUND(SUM(realized_revenue)
+          / SUM(CASE WHEN is_canceled = 0 THEN total_nights END), 2) AS revenue_per_room_night
 FROM bookings
 GROUP BY market_segment
 ORDER BY realized_revenue DESC;
@@ -93,3 +95,17 @@ SELECT
     SUM(lost_revenue) OVER (ORDER BY arr_year, arr_month_num)          AS cumulative_lost
 FROM monthly
 ORDER BY arr_year, arr_month_num;
+
+-- name: q8_year_on_year
+-- January to August, 2017 against 2016 (the months both years cover)
+SELECT
+    arr_year,
+    ROUND(SUM(realized_revenue), 0)                                 AS room_revenue,
+    SUM(CASE WHEN is_canceled = 0 THEN total_nights END)            AS room_nights,
+    ROUND(SUM(realized_revenue)
+          / SUM(CASE WHEN is_canceled = 0 THEN total_nights END), 2) AS adr_per_room_night,
+    ROUND(100.0 * AVG(is_canceled), 2)                              AS cancel_rate_pct
+FROM bookings
+WHERE arr_month_num <= 8 AND arr_year IN (2016, 2017)
+GROUP BY arr_year
+ORDER BY arr_year;

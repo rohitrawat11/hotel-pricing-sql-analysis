@@ -1,0 +1,19 @@
+table 'Cancel Reduction'
+	lineageTag: 6e809e09-09ae-4c4e-b18f-3df85a53d5d9
+
+	column Value
+		lineageTag: 0b055ad8-461e-426f-b897-6cfaafeb28df
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'Cancel Reduction' = calculated
+		mode: import
+		source = GENERATESERIES(0, 0.5, 0.05)
+
+	annotation PBI_Id = 079ec145cd79479aaa62adc15d85122d
+

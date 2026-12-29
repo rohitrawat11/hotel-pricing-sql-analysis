@@ -3,7 +3,7 @@
 -- Rules:
 --   * drop bookings with zero guests (adults + children + babies = 0)
 --   * drop bookings with zero nights
---   * drop negative / extreme ADR outliers (adr <= 0 or adr > 1000)
+--   * drop zero, negative and extreme ADR (adr <= 0 or adr > 1000)
 --   * add arrival_date, total_nights, month number and revenue (non-cancelled only)
 
 DROP TABLE IF EXISTS bookings;

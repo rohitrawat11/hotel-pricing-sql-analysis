@@ -62,7 +62,7 @@ def titled(fig, ax, title, subtitle):
 
 
 def footer(fig):
-    fig.text(0.03, 0.025, "Data: Hotel Booking Demand (Antonio et al., 2019), 117,398 bookings, Jul 2015 - Aug 2017",
+    fig.text(0.03, 0.025, "Data: Hotel Booking Demand (Antonio et al., 2019), 117,398 bookings, Jul 2015 to Aug 2017",
              fontsize=8.5, color=MUTED)
 
 
@@ -80,7 +80,7 @@ def chart_lead_time(r):
     ax.set_ylim(0, 68)
     ax.set_xlabel("How far ahead the booking was made")
     titled(fig, ax, "The earlier guests book, the more likely they cancel",
-           "Cancellation rate by booking lead time. Bookings made 90+ days out cancel 4-6x more than last-minute ones.")
+           "Cancellation rate by lead time. Bookings made 90+ days out cancel 4 to 6 times as often as last-minute ones.")
     footer(fig)
     fig.savefig(CHARTS / "01_lead_time_cancellation.png", dpi=170)
     plt.close(fig)
@@ -90,8 +90,8 @@ def chart_scenario(s):
     sc = s["s2_scenarios"]
     lost = sc.revenue_lost_today.iloc[0] / 1e6
     vals = sc.revenue_protected / 1e6
-    labels = ["Revenue lost today\n(90+ day bookings,\nno deposit)",
-              "Deposit kept only\n(guests cancel\nas before)",
+    labels = ["Cancelled value today\n(90+ day bookings,\nno deposit)",
+              "Deposit, same\ncancellations",
               "Deposit + 10%\nfewer cancellations",
               "Deposit + 25%\nfewer cancellations"]
     fig, ax = plt.subplots(figsize=(10, 5.6))
@@ -106,8 +106,8 @@ def chart_scenario(s):
     ax.set_xticks(range(4), labels, fontsize=10)
     ax.set_yticks([])
     ax.set_ylim(0, lost * 1.18)
-    titled(fig, ax, "A first-night deposit on early bookings protects €1.6m-2.9m",
-           "Revenue protected over 26 months if bookings made 90+ days ahead pay the first night non-refundable.")
+    titled(fig, ax, "A first-night deposit could protect €1.6m to €2.9m",
+           "26 months of early bookings. Assumes no booking is lost to the rule; if 12% or more are lost, the base case loses money.")
     footer(fig)
     fig.savefig(CHARTS / "02_deposit_scenario.png", dpi=170)
     plt.close(fig)
@@ -121,16 +121,16 @@ def chart_channels(r):
     fig.subplots_adjust(top=0.76, bottom=0.14, left=0.16, right=0.95)
     colors = [ACCENT if s in ("Direct", "Online TA") else BASE for s in c.market_segment]
     bars = ax.barh(c.market_segment, c.cancel_rate_pct, color=colors, height=0.6)
-    for b, v, adr, col in zip(bars, c.cancel_rate_pct, c.avg_adr, colors):
-        ax.text(v + 1, b.get_y() + b.get_height() / 2, f"{v:.0f}% cancel  ·  €{adr:.0f} ADR",
+    for b, v, adr, col in zip(bars, c.cancel_rate_pct, c.revenue_per_room_night, colors):
+        ax.text(v + 1, b.get_y() + b.get_height() / 2, f"{v:.0f}% cancel  ·  €{adr:.0f} per night",
                 va="center", fontsize=11, color=INK if col == ACCENT else MUTED,
                 fontweight="bold" if col == ACCENT else "normal")
     ax.set_xticks([])
     ax.set_xlim(0, 95)
     ax.spines["bottom"].set_visible(False)
     ax.tick_params(axis="y", labelsize=12)
-    titled(fig, ax, "Direct bookings pay the same rate as OTAs but cancel less than half as often",
-           "Cancellation rate and average daily rate (ADR) by booking channel.")
+    titled(fig, ax, "Direct earns more per night and cancels far less",
+           "Cancellation rate and revenue per room night by booking channel.")
     footer(fig)
     fig.savefig(CHARTS / "03_channel_cancellation.png", dpi=170)
     plt.close(fig)

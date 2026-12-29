@@ -1,0 +1,312 @@
+table hotels
+	lineageTag: 3c00f4f8-e040-4ad9-80f8-1839b240311c
+
+	measure Bookings = COUNTROWS(hotels)
+		formatString: 0
+		lineageTag: 4c2c7394-7c38-4b1e-89ac-905d048c6564
+
+	measure 'Cancel Rate %' = DIVIDE(CALCULATE([Bookings], hotels[is_canceled] = 1), [Bookings])
+		formatString: 0%;-0%;0%
+		lineageTag: a61769fa-5207-4767-881e-61005999e1df
+
+	measure 'Avg Daily Rate' = CALCULATE(AVERAGE(hotels[adr]), hotels[is_canceled] = 0)
+		lineageTag: 1d6f2e50-196a-42f1-a5dd-3830e1dc0258
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Realized Revenue' = SUMX(FILTER(hotels, hotels[is_canceled] = 0), hotels[adr] * hotels[Total Nights])
+		lineageTag: 31f21fe8-0252-483c-b0b9-30613fb6b90c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Lost Revenue' = SUMX(FILTER(hotels, hotels[is_canceled] = 1), hotels[adr] * hotels[Total Nights])
+		lineageTag: 30013131-a297-4ee6-b42d-f39a20153f61
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Early No-Deposit Lost' = CALCULATE([Lost Revenue], hotels[deposit_type] = "No Deposit", hotels[lead_time] > 90)
+		lineageTag: 24190b86-5fb9-4904-ac6c-2062ee821869
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Early First Night On Cancelled' = CALCULATE(SUM(hotels[adr]), hotels[is_canceled] = 1, hotels[deposit_type] = "No Deposit", hotels[lead_time] > 90)
+		lineageTag: bc3adc5b-e9d0-47b1-8ce1-cc950ae1d090
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Revenue Protected' = VAR r = SELECTEDVALUE('Cancel Reduction'[Value], 0) RETURN (1 - r) * [Early First Night On Cancelled] + r * [Early No-Deposit Lost]
+		lineageTag: 852ff766-7f8f-4e14-ad6d-784e6470d8d1
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Cancelled Value M' = [Lost Revenue]
+		formatString: \€#,0,,.0\m
+		lineageTag: aaec6627-57ba-4dee-95b7-2aea86d45e84
+
+	measure 'Early Cancelled M' = [Early No-Deposit Lost]
+		formatString: \€#,0,,.0\m
+		lineageTag: 4d064347-63eb-4346-ac8c-96b223a1f614
+
+	measure 'Early Cancel Rate' = CALCULATE([Cancel Rate %], hotels[deposit_type] = "No Deposit", hotels[lead_time] > 90)
+		formatString: 0.0%
+		lineageTag: b15f37cd-b722-447b-bbfe-0155ac4f0578
+
+	measure 'Protected Range' = VAR f = [Early First Night On Cancelled] VAR a = [Early No-Deposit Lost] RETURN "€" & FORMAT(f / 1000000, "0.0") & "m to €" & FORMAT((0.75 * f + 0.25 * a) / 1000000, "0.0") & "m"
+		lineageTag: 5bf29ceb-1a83-4b6e-b15a-98c672267f89
+
+	measure 'Scenario Protected' = VAR r = SELECTEDVALUE(Scenario[Reduction]) RETURN (1 - r) * [Early First Night On Cancelled] + r * [Early No-Deposit Lost]
+		formatString: \€#,0,,.00\m
+		lineageTag: 2c0253f8-c1c2-4696-9e8f-710c0b63e5a1
+
+	measure 'Lead Bar Colour' = IF(SELECTEDVALUE(hotels[Lead Time Band]) IN {"91-180 days", "180+ days"}, "#E4572E", "#AEBBCB")
+		lineageTag: 66e192b0-d3c5-426c-90df-18f3d0cfc8b9
+
+	measure 'Room Revenue' = [Realized Revenue]
+		formatString: \€#,0,,.0\m
+		lineageTag: ab87b13a-dea1-40b3-b2e3-8638d73c3365
+
+	measure 'Room Nights' = CALCULATE(SUM(hotels[Total Nights]), hotels[is_canceled] = 0)
+		formatString: #,0
+		lineageTag: e5ce7265-c0c1-4ef5-928b-2532d39911ab
+
+	measure 'Room ADR' = DIVIDE([Realized Revenue], [Room Nights])
+		formatString: \€#,0.0
+		lineageTag: 72298f41-c38d-4929-bd0a-3d0b82927b48
+
+	measure 'Avg Stay' = DIVIDE([Room Nights], CALCULATE([Bookings], hotels[is_canceled] = 0))
+		formatString: 0.0
+		lineageTag: fc20fcb3-4080-47bf-ae82-9d46b908483c
+
+	measure 'Booking Count' = [Bookings]
+		formatString: #,0
+		lineageTag: f3ff4b95-483e-4e0b-96ef-12be1f51d7da
+
+	measure 'Cancel Share' = [Cancel Rate %]
+		formatString: 0.0%
+		lineageTag: c29a2e4a-db29-45bb-9fb6-e175d17ef46e
+
+	measure 'Revenue 2017 YTD' = CALCULATE([Realized Revenue], hotels[arrival_date_year] = 2017, hotels[Month Num] <= 8)
+		formatString: \€#,0,,.0\m
+		lineageTag: 031cce55-c220-4e0f-85cc-d03b625f632e
+
+	measure 'ADR 2017 YTD' = CALCULATE([Room ADR], hotels[arrival_date_year] = 2017, hotels[Month Num] <= 8)
+		formatString: \€#,0.0
+		lineageTag: 83fc4dd1-4e34-4df4-a373-a7bfbeaeacde
+
+	measure 'Nights 2017 YTD' = CALCULATE([Room Nights], hotels[arrival_date_year] = 2017, hotels[Month Num] <= 8)
+		formatString: #,0,.0\k
+		lineageTag: 81030941-ce6a-4951-962d-675e7a158c86
+
+	measure 'Cancel 2017 YTD' = CALCULATE([Cancel Rate %], hotels[arrival_date_year] = 2017, hotels[Month Num] <= 8)
+		formatString: 0.0%
+		lineageTag: 3849b2bd-e020-4153-9010-ac7c3096be3a
+
+	measure 'ND Cancel Rate' = CALCULATE([Cancel Rate %], hotels[deposit_type] = "No Deposit")
+		formatString: 0%
+		lineageTag: 8dad29dc-fd7e-46ee-b09b-0b95ea0aede8
+
+	measure 'ND Heat' = VAR r = [ND Cancel Rate] RETURN SWITCH(TRUE(), ISBLANK(r), "#FFFFFF", r >= 0.45, "#F08A6C", r >= 0.3, "#F6B7A4", r >= 0.2, "#FBDCD3", "#F4F6FA")
+		lineageTag: d5242e25-c179-438d-9622-b6c64b170944
+
+	measure 'Early Bookings' = CALCULATE([Bookings], hotels[deposit_type] = "No Deposit", hotels[lead_time] > 90)
+		formatString: #,0
+		lineageTag: 8cd883a3-68cb-4597-a5c8-ce12e32f9675
+
+	measure 'Early Value Protected' = [Early First Night On Cancelled]
+		formatString: \€#,0,,.00\m
+		lineageTag: 79af0754-911c-4134-b239-d70c5cfb073b
+
+	measure 'Early Break Even' = VAR f = [Early First Night On Cancelled] VAR k = CALCULATE([Realized Revenue], hotels[deposit_type] = "No Deposit", hotels[lead_time] > 90) RETURN DIVIDE(f, k + f)
+		formatString: 0.0%
+		lineageTag: ced70f1d-cd11-4606-98c6-10dd12ebf45a
+
+	measure 'Scenario Break Even' = VAR g = [Scenario Protected] VAR k = CALCULATE([Realized Revenue], hotels[deposit_type] = "No Deposit", hotels[lead_time] > 90) RETURN DIVIDE(g, k + g)
+		formatString: 0.0%
+		lineageTag: e3c88aee-afaa-4752-b067-b4e83d496a99
+
+	measure 'First Night M' = [Early First Night On Cancelled]
+		formatString: \€#,0,,.00\m
+		lineageTag: 2f733581-a13d-4f58-92a0-4b4bcd65adc3
+
+	measure 'Pilot Bookings' = CALCULATE([Bookings], hotels[deposit_type] = "No Deposit", hotels[lead_time] > 90, hotels[hotel] = "City Hotel", hotels[market_segment] = "Online TA")
+		formatString: #,0
+		lineageTag: 32e6c232-92c7-422a-97bd-57f2858c6378
+
+	measure 'Pilot Cancel Rate' = CALCULATE([Cancel Rate %], hotels[deposit_type] = "No Deposit", hotels[lead_time] > 90, hotels[hotel] = "City Hotel", hotels[market_segment] = "Online TA")
+		formatString: 0.0%
+		lineageTag: f1d56c89-2bbd-484a-afb3-edc5cd03f5cb
+
+	measure 'Pilot First Night' = CALCULATE(SUM(hotels[adr]), hotels[is_canceled] = 1, hotels[deposit_type] = "No Deposit", hotels[lead_time] > 90, hotels[hotel] = "City Hotel", hotels[market_segment] = "Online TA")
+		formatString: \€#,0,,.00\m
+		lineageTag: 2c0088a0-e7dd-45ef-b0f7-ee32554b7ea5
+
+	measure 'Pilot Break Even' = VAR f = [Pilot First Night] VAR k = CALCULATE([Realized Revenue], hotels[deposit_type] = "No Deposit", hotels[lead_time] > 90, hotels[hotel] = "City Hotel", hotels[market_segment] = "Online TA") RETURN DIVIDE(f, k + f)
+		formatString: 0.0%
+		lineageTag: 8c380107-b148-4507-8e93-582aa39ef74b
+
+	column hotel
+		dataType: string
+		lineageTag: 1c5f056c-1750-4bb9-a4cf-5733113768af
+		summarizeBy: none
+		sourceColumn: hotel
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_canceled
+		dataType: int64
+		formatString: 0
+		lineageTag: 0386f210-600a-470d-9573-f62306675129
+		summarizeBy: sum
+		sourceColumn: is_canceled
+
+		annotation SummarizationSetBy = Automatic
+
+	column lead_time
+		dataType: int64
+		formatString: 0
+		lineageTag: 9694c2fc-e091-42e8-b562-50a160ee2c19
+		summarizeBy: sum
+		sourceColumn: lead_time
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lead Time Band'
+		dataType: string
+		lineageTag: 62855ff0-f78c-4568-8111-83cb2718c3ea
+		summarizeBy: none
+		sourceColumn: Lead Time Band
+		sortByColumn: 'Lead Band Order'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lead Band Order'
+		dataType: int64
+		formatString: 0
+		lineageTag: a900cc6b-6b54-42fe-a82c-825aca582ed0
+		summarizeBy: sum
+		sourceColumn: Lead Band Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column arrival_date_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 8471a960-9578-4585-9976-c0abf9f6db93
+		summarizeBy: sum
+		sourceColumn: arrival_date_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column arrival_date_month
+		dataType: string
+		lineageTag: b2024842-6822-45ac-869c-160744e7590e
+		summarizeBy: none
+		sourceColumn: arrival_date_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Num'
+		dataType: int64
+		formatString: 0
+		lineageTag: 0c0366e7-ce0b-4da0-af3a-b98f6a9a6df4
+		summarizeBy: sum
+		sourceColumn: Month Num
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total Nights'
+		dataType: int64
+		formatString: 0
+		lineageTag: 7120db20-cb1a-434a-a49b-12c97f90e126
+		summarizeBy: sum
+		sourceColumn: Total Nights
+
+		annotation SummarizationSetBy = Automatic
+
+	column market_segment
+		dataType: string
+		lineageTag: 2da5f9e2-2d19-42a1-9f4d-e78ab44afaf0
+		summarizeBy: none
+		sourceColumn: market_segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column deposit_type
+		dataType: string
+		lineageTag: 10b4c834-5cc5-48e2-b041-c7bb85730ccd
+		summarizeBy: none
+		sourceColumn: deposit_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_repeated_guest
+		dataType: int64
+		formatString: 0
+		lineageTag: 2c38872f-8758-4f24-bac7-eebb4e86bdc4
+		summarizeBy: sum
+		sourceColumn: is_repeated_guest
+
+		annotation SummarizationSetBy = Automatic
+
+	column adr
+		dataType: double
+		lineageTag: cc219352-6da8-4f8e-8960-fab98568fed1
+		summarizeBy: sum
+		sourceColumn: adr
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Booking Channel' = SWITCH(hotels[market_segment], "Online TA", "Online travel agents", "Offline TA/TO", "Offline agents and tour operators", "Aviation", "Airlines", "Complementary", "Complimentary stays", hotels[market_segment])
+		dataType: string
+		lineageTag: 2797a9aa-a242-4c46-a223-e4d023a39857
+		summarizeBy: none
+
+	column 'Arrival Month' = DATE(hotels[arrival_date_year], hotels[Month Num], 1)
+		dataType: dateTime
+		formatString: mmm yy
+		lineageTag: ff8d9ea6-9f00-4589-996d-5b9fe54263ee
+		summarizeBy: none
+
+	partition hotels = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        Web.Contents("https://raw.githubusercontent.com/rohitrawat11/hotel-pricing-sql-analysis/main/data/hotels.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {
+				        {"is_canceled", Int64.Type}, {"lead_time", Int64.Type}, {"arrival_date_year", Int64.Type},
+				        {"stays_in_weekend_nights", Int64.Type}, {"stays_in_week_nights", Int64.Type},
+				        {"adults", Int64.Type}, {"babies", Int64.Type}, {"is_repeated_guest", Int64.Type}}),
+				    Children = Table.TransformColumns(Typed, {{"children", each try Number.From(_) otherwise 0, type number}}),
+				    Adr = Table.TransformColumns(Children, {{"adr", each Number.From(_, "en-US"), type number}}),
+				    Nights = Table.AddColumn(Adr, "Total Nights", each [stays_in_weekend_nights] + [stays_in_week_nights], Int64.Type),
+				    Clean = Table.SelectRows(Nights, each [adults] + [children] + [babies] > 0
+				        and [Total Nights] > 0 and [adr] > 0 and [adr] <= 1000),
+				    MonthNum = Table.AddColumn(Clean, "Month Num", each List.PositionOf(
+				        {"January","February","March","April","May","June","July","August","September","October","November","December"},
+				        [arrival_date_month]) + 1, Int64.Type),
+				    Band = Table.AddColumn(MonthNum, "Lead Time Band", each
+				        if [lead_time] <= 7 then "0-7 days"
+				        else if [lead_time] <= 30 then "8-30 days"
+				        else if [lead_time] <= 90 then "31-90 days"
+				        else if [lead_time] <= 180 then "91-180 days"
+				        else "180+ days", type text),
+				    BandOrder = Table.AddColumn(Band, "Lead Band Order", each
+				        if [lead_time] <= 7 then 1 else if [lead_time] <= 30 then 2 else if [lead_time] <= 90 then 3
+				        else if [lead_time] <= 180 then 4 else 5, Int64.Type),
+				    Keep = Table.SelectColumns(BandOrder, {"hotel", "is_canceled", "lead_time", "Lead Time Band", "Lead Band Order",
+				        "arrival_date_year", "arrival_date_month", "Month Num", "Total Nights", "market_segment",
+				        "deposit_type", "is_repeated_guest", "adr"})
+				in
+				    Keep
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

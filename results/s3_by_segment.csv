@@ -1,0 +1,5 @@
+market_segment,bookings,cancel_rate_pct,first_night_on_cancelled,break_even_booking_loss_pct
+Online TA,20666,47.8,1206199.0,18.5
+Offline TA/TO,9703,19.1,161023.0,4.5
+Groups,5947,32.5,130451.0,11.0
+Direct,2637,21.0,73909.0,4.8

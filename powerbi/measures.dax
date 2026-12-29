@@ -1,19 +1,106 @@
-// Paste into DAX query view, run, then click "Update model with changes" for each measure.
-// First create the what-if table (Modeling > New table):
-//   Cancel Reduction = GENERATESERIES(0, 0.5, 0.05)
-DEFINE
-    MEASURE hotels[Bookings] = COUNTROWS(hotels)
-    MEASURE hotels[Cancel Rate %] = DIVIDE(CALCULATE([Bookings], hotels[is_canceled] = 1), [Bookings])
-    MEASURE hotels[Avg Daily Rate] = CALCULATE(AVERAGE(hotels[adr]), hotels[is_canceled] = 0)
-    MEASURE hotels[Realized Revenue] = SUMX(FILTER(hotels, hotels[is_canceled] = 0), hotels[adr] * hotels[Total Nights])
-    MEASURE hotels[Lost Revenue] = SUMX(FILTER(hotels, hotels[is_canceled] = 1), hotels[adr] * hotels[Total Nights])
-    MEASURE hotels[Early No-Deposit Lost] =
-        CALCULATE([Lost Revenue], hotels[deposit_type] = "No Deposit", hotels[lead_time] > 90)
-    MEASURE hotels[Early First Night On Cancelled] =
-        CALCULATE(SUM(hotels[adr]), hotels[is_canceled] = 1, hotels[deposit_type] = "No Deposit", hotels[lead_time] > 90)
-    MEASURE hotels[Revenue Protected] =
-        VAR r = SELECTEDVALUE('Cancel Reduction'[Value], 0)
-        RETURN (1 - r) * [Early First Night On Cancelled] + r * [Early No-Deposit Lost]
-EVALUATE
-    ROW("Bookings", [Bookings], "Lost", [Lost Revenue], "Early lost", [Early No-Deposit Lost], "Protected", [Revenue Protected])
-// Check: Bookings 117,398 · Lost 16,721,837 · Early lost 7,030,422 · Protected (slider 0) 1,577,820
+// All measures in the dashboard, copied from the semantic model for easy reading
+Bookings =
+    COUNTROWS(hotels)
+
+Cancel Rate % =
+    DIVIDE(CALCULATE([Bookings], hotels[is_canceled] = 1), [Bookings])
+
+Avg Daily Rate =
+    CALCULATE(AVERAGE(hotels[adr]), hotels[is_canceled] = 0)
+
+Realized Revenue =
+    SUMX(FILTER(hotels, hotels[is_canceled] = 0), hotels[adr] * hotels[Total Nights])
+
+Lost Revenue =
+    SUMX(FILTER(hotels, hotels[is_canceled] = 1), hotels[adr] * hotels[Total Nights])
+
+Early No-Deposit Lost =
+    CALCULATE([Lost Revenue], hotels[deposit_type] = "No Deposit", hotels[lead_time] > 90)
+
+Early First Night On Cancelled =
+    CALCULATE(SUM(hotels[adr]), hotels[is_canceled] = 1, hotels[deposit_type] = "No Deposit", hotels[lead_time] > 90)
+
+Revenue Protected =
+    VAR r = SELECTEDVALUE('Cancel Reduction'[Value], 0) RETURN (1 - r) * [Early First Night On Cancelled] + r * [Early No-Deposit Lost]
+
+Cancelled Value M =
+    [Lost Revenue]
+
+Early Cancelled M =
+    [Early No-Deposit Lost]
+
+Early Cancel Rate =
+    CALCULATE([Cancel Rate %], hotels[deposit_type] = "No Deposit", hotels[lead_time] > 90)
+
+Protected Range =
+    VAR f = [Early First Night On Cancelled] VAR a = [Early No-Deposit Lost] RETURN "€" & FORMAT(f / 1000000, "0.0") & "m to €" & FORMAT((0.75 * f + 0.25 * a) / 1000000, "0.0") & "m"
+
+Scenario Protected =
+    VAR r = SELECTEDVALUE(Scenario[Reduction]) RETURN (1 - r) * [Early First Night On Cancelled] + r * [Early No-Deposit Lost]
+
+Lead Bar Colour =
+    IF(SELECTEDVALUE(hotels[Lead Time Band]) IN {"91-180 days", "180+ days"}, "#E4572E", "#AEBBCB")
+
+Room Revenue =
+    [Realized Revenue]
+
+Room Nights =
+    CALCULATE(SUM(hotels[Total Nights]), hotels[is_canceled] = 0)
+
+Room ADR =
+    DIVIDE([Realized Revenue], [Room Nights])
+
+Avg Stay =
+    DIVIDE([Room Nights], CALCULATE([Bookings], hotels[is_canceled] = 0))
+
+Booking Count =
+    [Bookings]
+
+Cancel Share =
+    [Cancel Rate %]
+
+Revenue 2017 YTD =
+    CALCULATE([Realized Revenue], hotels[arrival_date_year] = 2017, hotels[Month Num] <= 8)
+
+ADR 2017 YTD =
+    CALCULATE([Room ADR], hotels[arrival_date_year] = 2017, hotels[Month Num] <= 8)
+
+Nights 2017 YTD =
+    CALCULATE([Room Nights], hotels[arrival_date_year] = 2017, hotels[Month Num] <= 8)
+
+Cancel 2017 YTD =
+    CALCULATE([Cancel Rate %], hotels[arrival_date_year] = 2017, hotels[Month Num] <= 8)
+
+ND Cancel Rate =
+    CALCULATE([Cancel Rate %], hotels[deposit_type] = "No Deposit")
+
+ND Heat =
+    VAR r = [ND Cancel Rate] RETURN SWITCH(TRUE(), ISBLANK(r), "#FFFFFF", r >= 0.45, "#F08A6C", r >= 0.3, "#F6B7A4", r >= 0.2, "#FBDCD3", "#F4F6FA")
+
+Early Bookings =
+    CALCULATE([Bookings], hotels[deposit_type] = "No Deposit", hotels[lead_time] > 90)
+
+Early Value Protected =
+    [Early First Night On Cancelled]
+
+Early Break Even =
+    VAR f = [Early First Night On Cancelled] VAR k = CALCULATE([Realized Revenue], hotels[deposit_type] = "No Deposit", hotels[lead_time] > 90) RETURN DIVIDE(f, k + f)
+
+Scenario Break Even =
+    VAR g = [Scenario Protected] VAR k = CALCULATE([Realized Revenue], hotels[deposit_type] = "No Deposit", hotels[lead_time] > 90) RETURN DIVIDE(g, k + g)
+
+First Night M =
+    [Early First Night On Cancelled]
+
+Pilot Bookings =
+    CALCULATE([Bookings], hotels[deposit_type] = "No Deposit", hotels[lead_time] > 90, hotels[hotel] = "City Hotel", hotels[market_segment] = "Online TA")
+
+Pilot Cancel Rate =
+    CALCULATE([Cancel Rate %], hotels[deposit_type] = "No Deposit", hotels[lead_time] > 90, hotels[hotel] = "City Hotel", hotels[market_segment] = "Online TA")
+
+Pilot First Night =
+    CALCULATE(SUM(hotels[adr]), hotels[is_canceled] = 1, hotels[deposit_type] = "No Deposit", hotels[lead_time] > 90, hotels[hotel] = "City Hotel", hotels[market_segment] = "Online TA")
+
+Pilot Break Even =
+    VAR f = [Pilot First Night] VAR k = CALCULATE([Realized Revenue], hotels[deposit_type] = "No Deposit", hotels[lead_time] > 90, hotels[hotel] = "City Hotel", hotels[market_segment] = "Online TA") RETURN DIVIDE(f, k + f)
+

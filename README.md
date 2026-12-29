@@ -1,80 +1,78 @@
-# Where hotels lose revenue to cancellations, and one policy that wins back €1.6m–2.9m
+# Hotel cancellations: where the revenue goes and what to test first
 
-A revenue-management analysis of **117,398 hotel bookings** (Jul 2015 – Aug 2017) for a city hotel and a resort hotel, built with **SQL, Python and Power BI**.
+A revenue management analysis of **117,398 public hotel bookings** (July 2015 to August 2017) from a city hotel and a resort hotel, built with **SQL, Python and Power BI**.
 
-**The recommendation:** charge the first night non-refundable on bookings made more than 90 days ahead. Those bookings cancel at 37% (no deposit today) and cost **€7.0m** in lost room revenue over 26 months. A first-night deposit protects **€1.6m** even if guest behaviour doesn't change, and up to **€2.9m** if it cuts cancellations by a quarter.
+**Recommendation:** make the first night non-refundable on online travel agent bookings made more than 90 days ahead at the city hotel, and run it as a controlled pilot. These bookings cancel **46.1%** of the time and pay no deposit today. The change pays off as long as it loses fewer than **19.4%** of them (assuming a lost booking's room is not resold).
 
-![Deposit scenario](charts/02_deposit_scenario.png)
+## Dashboard
 
----
+### 1. Revenue performance
 
-## Why this matters
+January to August 2017 against the same months of 2016: room revenue **€9.8m (+23.2%)**, ADR **€113.9 (+12.7%)**, room nights **86.1k (+9.3%)**. The cancellation rate rose from **35.1% to 39.0%**.
 
-**1. The earlier guests book, the more likely they cancel.** 10% of last-minute bookings cancel; 57% of bookings made 180+ days out do. Early bookings carry the most risk and usually pay nothing up front.
+![Revenue performance page](images/hotel-dashboard-1-performance.jpg)
 
-![Cancellation by lead time](charts/01_lead_time_cancellation.png)
+### 2. Cancellation risk
 
-**2. €16.7m of booked revenue never arrived**, against €26.0m realized. About 39% of all booked room revenue was lost to cancellations, which is a bigger lever than any rate change.
+Of **€16.7m** in cancelled booking value, **€7.0m (42%)** came from no-deposit bookings made more than 90 days ahead. Online travel agents account for €5.5m of that €7.0m.
 
-**3. Channel mix matters as much as price.** Direct bookings earn the same daily rate as online travel agents (€116 vs €115) but cancel at 15% instead of 37%. Groups cancel at 62% at the lowest rate (€80).
+![Cancellation risk page](images/hotel-dashboard-2-cancellation-risk.jpg)
 
-![Cancellation by channel](charts/03_channel_cancellation.png)
+### 3. Action plan
 
-**4. The resort lives on summer.** Its rate swings from €50 in January to €184 in August (3.7x), so a cancelled August room costs nearly four times a January one.
+![Action plan page](images/hotel-dashboard-3-action-plan.jpg)
 
-![Seasonality](charts/04_seasonality_adr.png)
+## What a deposit could be worth
 
----
+All no-deposit bookings made more than 90 days ahead: 39,169 bookings, 14,307 cancelled, both hotels, 26 months.
 
-## The scenario (`sql/03_scenario.sql`)
+| If cancellations | Value protected | Break-even booking loss |
+| --- | ---: | ---: |
+| stay the same | €1.58m | 12.2% |
+| fall by 10% | €2.12m | 15.8% |
+| fall by 25% | €2.94m | 20.6% |
 
-| Case | Assumption | Revenue protected (26 months) |
-| --- | --- | --- |
-| Deposit kept only | Guests cancel exactly as before; hotel keeps the first night | **€1.58m** |
-| + 10% fewer cancellations | Deposit discourages 1 in 10 cancellations | €2.12m |
-| + 25% fewer cancellations | Deposit discourages 1 in 4 cancellations | €2.94m |
+"Value protected" assumes no booking is lost to the new rule. The break-even column shows how much booking loss each case can absorb. The 10% and 25% reductions are assumptions, not measured results.
 
-Segment: 39,169 bookings made 90+ days ahead with no deposit; 14,307 cancelled; €7.03m lost.
+### Why start with online travel agents
 
-**Risks not modelled:** some guests will book elsewhere rather than pay a deposit. Before rolling out, I'd A/B test the policy on one channel (e.g. direct web bookings) and track conversion alongside cancellations. The 10% and 25% reductions are assumptions, not measured in this data.
+| Channel (early, no-deposit) | Bookings | Cancel rate | First nights at stake | Break-even booking loss |
+| --- | ---: | ---: | ---: | ---: |
+| Online travel agents | 20,666 | 47.8% | €1.21m | 18.5% |
+| Offline agents and tour operators | 9,703 | 19.1% | €0.16m | 4.5% |
+| Groups | 5,947 | 32.5% | €0.13m | 11.0% |
+| Direct | 2,637 | 21.0% | €0.07m | 4.8% |
 
----
+### Pilot plan
 
-## Power BI dashboard
-
-The same numbers rebuilt in Power BI (Power Query load from this repo, DAX measures, what-if buttons for how much the deposit cuts cancellations). They match the SQL output: 117,398 bookings, €7.03m lost on early no-deposit bookings, €1.58m protected at 0% and €2.12m at 10%.
-
-![Power BI dashboard](images/powerbi_dashboard.jpg)
-
----
+1. Apply the rule to city hotel online agent rates booked more than 90 days ahead.
+2. Use it for half of the arrival weeks and keep the other half as a control, across a full season.
+3. Track bookings made, cancellation rate, net room revenue and ADR against the control.
+4. Stop if bookings fall by more than the break-even, about 19%.
 
 ## Other findings
 
-| Finding | Number |
-| --- | --- |
-| Cancellation rate, city vs resort | 42.2% vs 28.1% |
-| Repeat vs new guests cancel | 16.2% vs 38.1% (but repeat guests pay €75 vs €103 ADR) |
-| Online TA share of bookings | 48% of bookings, €13.7m realized revenue |
+- **Lead time drives risk.** 10% of bookings made within a week of arrival cancel, against 57% of those made more than 180 days ahead.
+- **Direct is the strongest channel.** It earns €126 per room night against €116 from online agents, and cancels 15% of the time against 37%.
+- **The resort depends on summer.** Its average daily rate runs from €50 in January to €184 in August.
+- **City and resort behave differently.** Cancellation rates are 42.2% and 28.1%.
 
-> **Data note:** "Non Refund" deposits show a 99.4% cancellation rate. That is a known quirk of this public dataset, so the scenario uses no-deposit bookings only and doesn't rely on the dataset's deposit labels to estimate behaviour.
+![Cancellation by lead time](charts/01_lead_time_cancellation.png)
 
----
+![Deposit scenarios](charts/02_deposit_scenario.png)
 
-## Project structure
+![Cancellation by channel](charts/03_channel_cancellation.png)
 
-```
-data/hotels.csv            raw data (119,390 bookings)
-sql/01_clean.sql           cleaning rules -> `bookings` table
-sql/02_analysis.sql        7 analysis queries (CASE, CTE, window functions)
-sql/03_scenario.sql        deposit-policy scenario (CTE + VALUES table of cases)
-scripts/run_analysis.py    loads CSV into SQLite, runs all SQL, saves results + charts
-results/*.csv              output of every query
-charts/*.png               charts used above
-powerbi/POWERBI_GUIDE.md   data model, DAX measures and page layout for the dashboard
-powerbi/hotels_query.m     Power Query (M) that loads and cleans the CSV
-powerbi/measures.dax       DAX measures + check query
-images/powerbi_dashboard.jpg  dashboard screenshot
-```
+![Average daily rate by month](charts/04_seasonality_adr.png)
+
+## Data checks and limits
+
+- "Non Refund" bookings show a 99.4% cancellation rate and 97% are from Portugal. This looks like a recording issue, so the deposit analysis uses no-deposit bookings only. It also inflates the group cancellation rate.
+- The data has no room inventory, so there is no occupancy or RevPAR.
+- It has no commission or cost data, so figures are not net revenue.
+- It has no competitor rates or on-the-books snapshots, so there is no comp set or pace view.
+- Some cancelled rooms are resold, so cancelled value is not the same as lost revenue.
+- The history is from 2015 to 2017. Treat the recommendation as something to test.
 
 ## How to run
 
@@ -83,17 +81,33 @@ pip install -r requirements.txt
 python scripts/run_analysis.py
 ```
 
-## Method and definitions
+To open the dashboard, open `powerbi/hotel-dashboard-v2.pbip` in Power BI Desktop and select **Refresh**. It loads the data from this repository.
 
-- **Cleaning:** removed 1,992 rows (1.7%) with zero guests, zero nights, or ADR outside €0–1,000.
-- **ADR:** average daily rate, over non-cancelled stays unless stated.
-- **Realized revenue:** ADR × nights for stays that happened.
-- **Lost revenue:** ADR × nights for cancelled bookings.
-- **Deposit protected:** first night (1 × ADR) on cancellations that still happen + full stay on cancellations the deposit prevents.
+## Project structure
+
+```
+data/hotels.csv            raw data (119,390 bookings)
+sql/01_clean.sql           cleaning rules that build the bookings table
+sql/02_analysis.sql        8 analysis queries (CASE, CTE, window functions)
+sql/03_scenario.sql        deposit scenarios, break-even by channel, pilot group
+scripts/run_analysis.py    loads the CSV into SQLite, runs the SQL, saves results and charts
+results/                   output of every query
+charts/                    charts shown above
+images/                    dashboard screenshots
+powerbi/                   Power BI project, DAX measures and Power Query
+```
+
+## Definitions
+
+- **Cleaning:** removed 1,992 rows (1.7%) with no guests, no nights, or a daily rate of zero or less, or above €1,000.
+- **Room revenue:** daily rate x nights for completed stays.
+- **ADR:** room revenue divided by room nights sold. The seasonality chart uses the simple average daily rate of completed bookings.
+- **Cancelled value:** daily rate x nights for cancelled bookings.
+- **Break-even booking loss:** gain / (current room revenue + gain) for the bookings in scope.
 
 ## Data source
 
-*Hotel booking demand datasets*, Antonio, Almeida & Nunes, *Data in Brief* (2019), via [TidyTuesday](https://github.com/rfordatascience/tidytuesday/tree/master/data/2020/2020-02-11). Hotels are anonymized; currency is EUR.
+Antonio, Almeida and Nunes, *Hotel booking demand datasets*, Data in Brief (2019), via [TidyTuesday](https://github.com/rfordatascience/tidytuesday/tree/master/data/2020/2020-02-11). Hotels are anonymized and the currency is EUR.
 
 ---
 
