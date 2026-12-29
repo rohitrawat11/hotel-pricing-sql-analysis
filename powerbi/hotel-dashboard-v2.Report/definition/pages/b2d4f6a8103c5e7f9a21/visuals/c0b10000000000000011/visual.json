@@ -44,7 +44,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "•  Design: apply it to half of arrival weeks and keep the other half as a control, across a full season.",
+                    "value": "•  Design: pair similar arrival weeks, randomly give one in each pair the rule, keep the other as control, for a full season.",
                     "textStyle": {
                       "fontSize": "19pt",
                       "color": "#0B1F3A",
@@ -245,4 +245,4 @@
       ]
     }
   }
-}
+}

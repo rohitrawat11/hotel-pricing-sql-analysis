@@ -46,7 +46,7 @@ All no-deposit bookings made more than 90 days ahead: 39,169 bookings, 14,307 ca
 ### Pilot plan
 
 1. Apply the rule to city hotel online agent rates booked more than 90 days ahead.
-2. Use it for half of the arrival weeks and keep the other half as a control, across a full season.
+2. Pair similar arrival weeks (same season, similar demand) and randomly give one week in each pair the new rule. The other week is the control. Run it across a full season.
 3. Track bookings made, cancellation rate, net room revenue and ADR against the control.
 4. Stop if bookings fall by more than the break-even, about 19%.
 
