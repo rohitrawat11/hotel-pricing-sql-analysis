@@ -97,4 +97,4 @@ python scripts/run_analysis.py
 
 ---
 
-*Built by Rohit Rawat: revenue and pricing team lead with 4 years in OTA channel management and supplier pricing across 15+ markets.*
+*Built by Rohit Rawat: Revenue and Pricing Team Leader with nearly 4 years total experience, including 3+ years in B2B and B2C travel distribution pricing.*
