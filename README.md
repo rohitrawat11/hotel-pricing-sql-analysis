@@ -52,7 +52,7 @@ All no-deposit bookings made more than 90 days ahead: 39,169 bookings, 14,307 ca
 
 ## Other findings
 
-- **Lead time drives risk.** 10% of bookings made within a week of arrival cancel, against 57% of those made more than 180 days ahead.
+- **Lead time drives risk.** Bookings made within a week of arrival cancel 10% of the time, against 57% for those made more than 180 days ahead.
 - **Direct is the strongest channel.** It earns €126 per room night against €116 from online agents, and cancels 15% of the time against 37%.
 - **The resort depends on summer.** Its average daily rate runs from €50 in January to €184 in August.
 - **City and resort behave differently.** Cancellation rates are 42.2% and 28.1%.
@@ -107,7 +107,7 @@ powerbi/                   Power BI project, DAX measures and Power Query
 
 ## Data source
 
-Antonio, Almeida and Nunes, *Hotel booking demand datasets*, Data in Brief (2019), via [TidyTuesday](https://github.com/rfordatascience/tidytuesday/tree/master/data/2020/2020-02-11). Hotels are anonymized and the currency is EUR.
+Antonio, Almeida and Nunes, *Hotel booking demand datasets*, Data in Brief (2019), via [TidyTuesday](https://github.com/rfordatascience/tidytuesday/tree/master/data/2020/2020-02-11). Hotels are anonymised and the currency is EUR.
 
 ---
 
